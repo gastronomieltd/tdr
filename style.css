@@ -881,6 +881,26 @@ a {
     pointer-events: none;
 }
 
+/* A clearly underlined, higher-contrast link inside the announcement text,
+   so it reads as clickable against the gold body text around it. */
+#announcementText a {
+    color: #fff;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    font-weight: 700;
+}
+
+#announcementText a:hover {
+    color: var(--accent-color);
+}
+
+/* When the banner's text contains a link (toggled in script.js), the whole
+   bar becomes a bigger, more forgiving click target pointing at the same
+   place - not just the link text itself. */
+#announcementBanner.announcement-clickable {
+    cursor: pointer;
+}
+
 .hero-carousel-slide {
     position: absolute;
     inset: 0;

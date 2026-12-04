@@ -786,6 +786,23 @@ const initializeApp = () => {
                 handleBookingFieldsVisibility('Gift Voucher');
             });
         }
+
+        // A click anywhere on the announcement banner (once it's marked
+        // "announcement-clickable" - see loadConfigFromSheet below) acts the
+        // same as clicking its embedded link: scrolls to the contact form
+        // and pre-selects Christmas Sunday. The banner's text comes from the
+        // Google Sheet (loaded async, so it doesn't exist yet at this
+        // point), so this delegates from the document to work once it
+        // appears, and reacts to the whole bar rather than requiring an
+        // exact click on the link text itself.
+        document.addEventListener('click', (e) => {
+            const banner = e.target.closest ? e.target.closest('#announcementBanner.announcement-clickable') : null;
+            if (banner) {
+                subjectSelect.value = 'Book Christmas Sunday';
+                handleBookingFieldsVisibility('Book Christmas Sunday');
+                document.getElementById('contactFormBox').scrollIntoView({ behavior: 'smooth' });
+            }
+        });
     }
 
     // Afternoon Tea booking slots: 30-minute increments, 10:00am-3:00pm Mon-Fri,
@@ -1185,8 +1202,18 @@ const initializeApp = () => {
                 const bannerText = document.getElementById('announcementText');
                 if (banner && bannerText) {
                     if (config.announcement && config.announcement.trim() !== "") {
-                        bannerText.textContent = config.announcement;
+                        // Rendered as HTML (not textContent) so the Sheet's
+                        // announcement text can include a real link, e.g.
+                        // <a href="#contactFormBox">Book Now</a>
+                        // A newline typed into the Sheet cell comes through
+                        // as a literal "\n", which HTML ignores unless it's
+                        // converted to an actual line break first
+                        bannerText.innerHTML = config.announcement.replace(/\n/g, '<br>');
                         banner.classList.remove('announcement-inactive');
+                        // If the text includes a link, make the whole bar a
+                        // bigger, more forgiving click target rather than
+                        // just the link text (see the click handler below)
+                        banner.classList.toggle('announcement-clickable', !!bannerText.querySelector('a'));
                     } else {
                         banner.classList.add('announcement-inactive');
                     }
