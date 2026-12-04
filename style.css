@@ -900,6 +900,13 @@ a {
     z-index: 1;
 }
 
+/* Shrinks the image slightly within its box so its own outer border/frame
+   has clear breathing room instead of sitting flush against the carousel
+   edge (object-fit: contain alone can leave it looking clipped at a glance). */
+.hero-carousel-slide-zoomed-out {
+    transform: scale(0.92);
+}
+
 .hero-carousel-nav {
     position: absolute;
     top: 50%;

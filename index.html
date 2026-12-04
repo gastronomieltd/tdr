@@ -245,6 +245,7 @@
                     <div class="about-image-wrapper hero-carousel">
                         <img src="images/christmas-specials.jpg" srcset="images/christmas-specials-480w.jpg 480w, images/christmas-specials.jpg 1080w" sizes="(max-width: 1024px) 100vw, 45vw" fetchpriority="high" width="1080" height="1350" alt="Christmas Magic is coming to The Drawing Room - festive specials from 1st December" class="hero-carousel-slide" data-cta-label="Book Christmas Afternoon Tea" data-cta-subject="Book Christmas Afternoon Tea">
                         <img src="images/christmas-sundays.jpg" srcset="images/christmas-sundays-480w.jpg 480w, images/christmas-sundays.jpg 1080w" sizes="(max-width: 1024px) 100vw, 45vw" width="1080" height="1350" alt="Special Christmas Sundays at The Drawing Room - 13th and 20th December" class="hero-carousel-slide" data-cta-label="Book Christmas Sunday" data-cta-subject="Book Christmas Sunday">
+                        <img src="images/christmas-opening-times.jpg" srcset="images/christmas-opening-times-480w.jpg 480w, images/christmas-opening-times.jpg 1680w" sizes="(max-width: 1024px) 100vw, 45vw" width="1680" height="2376" alt="Christmas opening times at The Drawing Room of Locksbottom" class="hero-carousel-slide hero-carousel-slide-zoomed-out" data-cta-label="Book Afternoon Tea" data-cta-subject="Book Afternoon Tea" data-hide-cta="true">
                         <img src="images/afternoon-tea.jpg" srcset="images/afternoon-tea-480w.jpg 480w, images/afternoon-tea.jpg 765w" sizes="(max-width: 1024px) 100vw, 45vw" width="765" height="1020" alt="Traditional Afternoon Tea tier stand at The Drawing Room" class="hero-carousel-slide" data-cta-label="Book Afternoon Tea" data-cta-subject="Book Afternoon Tea">
                         <img src="images/hero.jpg" srcset="images/hero-480w.jpg 480w, images/hero.jpg 765w" sizes="(max-width: 1024px) 100vw, 45vw" width="765" height="1020" alt="Atmospheric drawing room background image" class="hero-carousel-slide" data-cta-label="Book Afternoon Tea" data-cta-subject="Book Afternoon Tea">
                         <!--
@@ -270,6 +271,7 @@
                             <span class="hero-carousel-dot" data-index="1"></span>
                             <span class="hero-carousel-dot" data-index="2"></span>
                             <span class="hero-carousel-dot" data-index="3"></span>
+                            <span class="hero-carousel-dot" data-index="4"></span>
                         </div>
                     </div>
                 </div>
@@ -808,14 +810,23 @@
                                 <input type="number" id="guests" name="guests" min="1" max="20" placeholder="2">
                             </div>
                         </div>
-                        <!-- Hidden date/guests fields that slide open only if they choose Christmas Sunday -->
+                        <!-- Hidden date/time/guests fields that slide open only if they choose Christmas Sunday -->
                         <div id="christmasSundayFields" class="booking-fields-grid hidden">
                             <div class="form-group">
                                 <label for="christmasSundayDate">Which Sunday?</label>
                                 <select id="christmasSundayDate" name="christmasSundayDate">
                                     <option value="">Select a date</option>
-                                    <option value="Sunday 13th December 2026">Sunday 13th December</option>
-                                    <option value="Sunday 20th December 2026">Sunday 20th December</option>
+                                    <option value="2026-12-13">Sunday 13th December</option>
+                                    <option value="2026-12-20">Sunday 20th December</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="christmasSundayTime">Which Slot?</label>
+                                <select id="christmasSundayTime" name="christmasSundayTime">
+                                    <option value="">Select a slot</option>
+                                    <option value="08:30">8:30 - 10:00am (Breakfast with Santa)</option>
+                                    <option value="10:30">10:30 - 12:00pm (Breakfast with Santa)</option>
+                                    <option value="12:30">12:30pm onwards (Afternoon Tea)</option>
                                 </select>
                             </div>
                             <div class="form-group">

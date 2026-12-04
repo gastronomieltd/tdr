@@ -364,15 +364,45 @@ const initializeApp = () => {
                 messageValue = 'Cake: ' + cakeChoiceEl.value + '\n\n' + messageValue;
             }
 
+            // Christmas Sunday bookings use their own date/slot/guests fields
+            // (not the shared bookDate/bookTime/guests ones), so lead the
+            // message with those details the same way cake orders do -
+            // otherwise the chosen Sunday and time slot never reach the email
+            const christmasSundayDateEl = document.getElementById('christmasSundayDate');
+            const christmasSundayTimeEl = document.getElementById('christmasSundayTime');
+            const christmasSundayGuestsEl = document.getElementById('christmasSundayGuests');
+            let christmasSundayGuestsValue = '';
+            let subjectValue = document.getElementById('subject').value;
+            if (christmasSundayDateEl && christmasSundayDateEl.value) {
+                // bookDate/bookTime below carry the raw YYYY-MM-DD / HH:MM
+                // values (matching the format the regular booking fields
+                // send), so the message uses the selected <option>'s
+                // human-readable text instead, for a readable email
+                const selectedDateLabel = christmasSundayDateEl.selectedOptions[0].textContent;
+                const selectedTimeLabel = christmasSundayTimeEl.selectedOptions[0].textContent;
+                messageValue = 'Date: ' + selectedDateLabel +
+                    '\nSlot: ' + selectedTimeLabel +
+                    '\nGuests: ' + christmasSundayGuestsEl.value +
+                    '\n\n' + messageValue;
+                christmasSundayGuestsValue = christmasSundayGuestsEl.value;
+
+                // The 8:30/10:30 slots are Breakfast with Santa, not the
+                // regular Christmas Sunday Afternoon Tea - call that out in
+                // the subject so staff can spot it at a glance
+                if (christmasSundayTimeEl.value === '08:30' || christmasSundayTimeEl.value === '10:30') {
+                    subjectValue += ' - Breakfast with Santa';
+                }
+            }
+
             const formData = {
                 name: document.getElementById('name').value,
                 email: document.getElementById('email').value,
                 phone: document.getElementById('phone').value,
-                subject: document.getElementById('subject').value,
+                subject: subjectValue,
                 message: messageValue,
-                bookDate: document.getElementById('bookDate').value,
-                bookTime: document.getElementById('bookTime').value,
-                guests: document.getElementById('guests').value
+                bookDate: document.getElementById('bookDate').value || (christmasSundayDateEl ? christmasSundayDateEl.value : ''),
+                bookTime: document.getElementById('bookTime').value || (christmasSundayTimeEl ? christmasSundayTimeEl.value : ''),
+                guests: document.getElementById('guests').value || christmasSundayGuestsValue
             };
 
             fetch(GOOGLE_SHEET_ENQUIRY_URL, {
@@ -559,12 +589,15 @@ const initializeApp = () => {
                 document.getElementById('bookTime').required = false;
             }
 
-            // Christmas Sunday only runs on 3 fixed dates, so it gets its own
-            // "Which Sunday?" select (and guest count) instead of the shared
-            // bookingFields grid and its native date/time pickers
+            // Christmas Sunday only runs on 2 fixed dates with 3 fixed time
+            // slots (Breakfast with Santa x2, then Afternoon Tea), so it gets
+            // its own "Which Sunday?"/"Which Slot?" selects (and guest count)
+            // instead of the shared bookingFields grid and its native
+            // date/time pickers
             if (christmasSundayFields) {
                 christmasSundayFields.classList.toggle('hidden', !isChristmasSunday);
                 document.getElementById('christmasSundayDate').required = isChristmasSunday;
+                document.getElementById('christmasSundayTime').required = isChristmasSunday;
                 document.getElementById('christmasSundayGuests').required = isChristmasSunday;
             }
 
@@ -652,6 +685,7 @@ const initializeApp = () => {
         const heroCarouselNext = document.getElementById('heroCarouselNext');
         const heroCarouselDots = Array.from(document.querySelectorAll('.hero-carousel-dot'));
         const heroImageCtaRow = document.getElementById('heroImageCtaRow');
+        const heroImageCta = document.querySelector('.hero-image-cta');
 
         if (heroCarouselSlides.length) {
             let heroSlideIndex = 0;
@@ -666,15 +700,22 @@ const initializeApp = () => {
                     dot.classList.toggle('active', i === heroSlideIndex);
                 });
                 const slide = heroCarouselSlides[heroSlideIndex];
+                // Purely informational slides (e.g. the opening times flyer)
+                // hide the whole CTA overlay rather than just the secondary
+                // row, since there's no specific booking action for them.
+                const hideAllCta = slide.dataset.hideCta === 'true';
+                if (heroImageCta) {
+                    heroImageCta.classList.toggle('hidden', hideAllCta);
+                }
                 if (bookAfternoonTeaBtn) {
                     bookAfternoonTeaBtn.textContent = slide.dataset.ctaLabel || 'Book Afternoon Tea';
                     bookAfternoonTeaBtn.dataset.ctaSubject = slide.dataset.ctaSubject || 'Book Afternoon Tea';
                 }
-                // The two Christmas flyer slides have their own info boxes
+                // The Christmas flyer slides have their own info boxes/text
                 // sitting low in the image, so the secondary View Menu/Event
                 // Enquiry row is dropped on those slides to avoid covering
                 // them - just the single Book button remains.
-                if (heroImageCtaRow) {
+                if (heroImageCtaRow && !hideAllCta) {
                     const isChristmasSlide = (slide.dataset.ctaSubject || '').startsWith('Book Christmas');
                     heroImageCtaRow.classList.toggle('hidden', isChristmasSlide);
                 }
