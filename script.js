@@ -364,45 +364,15 @@ const initializeApp = () => {
                 messageValue = 'Cake: ' + cakeChoiceEl.value + '\n\n' + messageValue;
             }
 
-            // Christmas Sunday bookings use their own date/slot/guests fields
-            // (not the shared bookDate/bookTime/guests ones), so lead the
-            // message with those details the same way cake orders do -
-            // otherwise the chosen Sunday and time slot never reach the email
-            const christmasSundayDateEl = document.getElementById('christmasSundayDate');
-            const christmasSundayTimeEl = document.getElementById('christmasSundayTime');
-            const christmasSundayGuestsEl = document.getElementById('christmasSundayGuests');
-            let christmasSundayGuestsValue = '';
-            let subjectValue = document.getElementById('subject').value;
-            if (christmasSundayDateEl && christmasSundayDateEl.value) {
-                // bookDate/bookTime below carry the raw YYYY-MM-DD / HH:MM
-                // values (matching the format the regular booking fields
-                // send), so the message uses the selected <option>'s
-                // human-readable text instead, for a readable email
-                const selectedDateLabel = christmasSundayDateEl.selectedOptions[0].textContent;
-                const selectedTimeLabel = christmasSundayTimeEl.selectedOptions[0].textContent;
-                messageValue = 'Date: ' + selectedDateLabel +
-                    '\nSlot: ' + selectedTimeLabel +
-                    '\nGuests: ' + christmasSundayGuestsEl.value +
-                    '\n\n' + messageValue;
-                christmasSundayGuestsValue = christmasSundayGuestsEl.value;
-
-                // The 8:30/10:30 slots are Breakfast with Santa, not the
-                // regular Christmas Sunday Afternoon Tea - call that out in
-                // the subject so staff can spot it at a glance
-                if (christmasSundayTimeEl.value === '08:30' || christmasSundayTimeEl.value === '10:30') {
-                    subjectValue += ' - Breakfast with Santa';
-                }
-            }
-
             const formData = {
                 name: document.getElementById('name').value,
                 email: document.getElementById('email').value,
                 phone: document.getElementById('phone').value,
-                subject: subjectValue,
+                subject: document.getElementById('subject').value,
                 message: messageValue,
-                bookDate: document.getElementById('bookDate').value || (christmasSundayDateEl ? christmasSundayDateEl.value : ''),
-                bookTime: document.getElementById('bookTime').value || (christmasSundayTimeEl ? christmasSundayTimeEl.value : ''),
-                guests: document.getElementById('guests').value || christmasSundayGuestsValue
+                bookDate: document.getElementById('bookDate').value,
+                bookTime: document.getElementById('bookTime').value,
+                guests: document.getElementById('guests').value
             };
 
             fetch(GOOGLE_SHEET_ENQUIRY_URL, {
@@ -564,22 +534,26 @@ const initializeApp = () => {
     const subjectSelect = document.getElementById('subject');
     const bookingFields = document.getElementById('bookingFields');
     const cakeOrderFields = document.getElementById('cakeOrderFields');
-    const christmasSundayFields = document.getElementById('christmasSundayFields');
 
     const guestsGroup = document.getElementById('guestsGroup');
 
-    // Exposed at this scope (assigned further down) so the Christmas popup
-    // can reset the hero carousel to slide 0 when it closes.
+    // Exposed at this scope (assigned further down) so other code (e.g. the
+    // announcement banner link) can control the hero carousel if needed.
     let showHeroSlide = null;
     let startHeroAutoplay = null;
+
+    // The cafe is closed over the festive break and reopens 11th January
+    // 2027 - no reservation date before then should ever be selectable,
+    // regardless of booking type. Self-expiring: once today reaches the
+    // reopening date this stops applying on its own, no manual cleanup needed.
+    const CLOSURE_REOPEN_DATE = '2027-01-11';
+    const isClosedForHolidays = () => new Date() < new Date(2027, 0, 11);
 
     if (subjectSelect && bookingFields) {
         const handleBookingFieldsVisibility = (value) => {
             const isCakeOrder = value === 'Order a Cake';
-            const isChristmasSunday = value === 'Book Christmas Sunday';
-            const isChristmasAfternoonTea = value === 'Book Christmas Afternoon Tea';
 
-            if (value === 'Book Afternoon Tea' || value === 'Book Christmas Afternoon Tea' || value === 'Event Inquiry' || isCakeOrder) {
+            if (value === 'Book Afternoon Tea' || value === 'Event Inquiry' || isCakeOrder) {
                 bookingFields.classList.remove('hidden');
                 document.getElementById('bookDate').required = true;
                 document.getElementById('bookTime').required = true;
@@ -587,18 +561,6 @@ const initializeApp = () => {
                 bookingFields.classList.add('hidden');
                 document.getElementById('bookDate').required = false;
                 document.getElementById('bookTime').required = false;
-            }
-
-            // Christmas Sunday only runs on 2 fixed dates with 3 fixed time
-            // slots (Breakfast with Santa x2, then Afternoon Tea), so it gets
-            // its own "Which Sunday?"/"Which Slot?" selects (and guest count)
-            // instead of the shared bookingFields grid and its native
-            // date/time pickers
-            if (christmasSundayFields) {
-                christmasSundayFields.classList.toggle('hidden', !isChristmasSunday);
-                document.getElementById('christmasSundayDate').required = isChristmasSunday;
-                document.getElementById('christmasSundayTime').required = isChristmasSunday;
-                document.getElementById('christmasSundayGuests').required = isChristmasSunday;
             }
 
             // Cake orders need to be placed by 2pm for next-day collection -
@@ -619,39 +581,25 @@ const initializeApp = () => {
                     bookDateEl.value = '';
                 }
                 bookDateEl.removeAttribute('max');
-            } else if (isChristmasAfternoonTea) {
-                // Christmas Afternoon Tea only runs 1st-31st December; clamp
-                // the date picker to that window, while still respecting the
-                // same 5-hour same-day notice as the regular booking flow
-                const formatDate = (d) => d.getFullYear() + '-' +
-                    String(d.getMonth() + 1).padStart(2, '0') + '-' +
-                    String(d.getDate()).padStart(2, '0');
-                const now = new Date();
-                const todayStr = formatDate(now);
-                const todayDow = now.getDay();
-                const todayEndHour = todayDow === 6 ? 14 : 15;
-                const earliestMinutesFromNow = (now.getHours() * 60 + now.getMinutes()) + (5 * 60);
-                const todayHasSlotsLeft = todayDow !== 0 && earliestMinutesFromNow <= todayEndHour * 60;
-                const earliestDate = todayHasSlotsLeft
-                    ? todayStr
-                    : formatDate(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1));
-                const christmasStart = '2026-12-01';
-                const christmasEnd = '2026-12-31';
-                bookDateEl.min = earliestDate > christmasStart ? earliestDate : christmasStart;
-                bookDateEl.max = christmasEnd;
-                if (bookDateEl.value && (bookDateEl.value < bookDateEl.min || bookDateEl.value > bookDateEl.max)) {
-                    bookDateEl.value = '';
-                }
             } else {
                 bookDateEl.removeAttribute('min');
                 bookDateEl.removeAttribute('max');
+            }
+
+            // Festive closure: block any reservation date before the 11th
+            // January 2027 reopening, regardless of booking type above
+            if (isClosedForHolidays() && (!bookDateEl.min || bookDateEl.min < CLOSURE_REOPEN_DATE)) {
+                bookDateEl.min = CLOSURE_REOPEN_DATE;
+                if (bookDateEl.value && bookDateEl.value < CLOSURE_REOPEN_DATE) {
+                    bookDateEl.value = '';
+                }
             }
 
             // Cake orders need a collection date/time, but not a guest count
             if (guestsGroup) {
                 guestsGroup.classList.toggle('hidden', isCakeOrder);
             }
-            document.getElementById('guests').required = (value === 'Book Afternoon Tea' || value === 'Book Christmas Afternoon Tea' || value === 'Event Inquiry');
+            document.getElementById('guests').required = (value === 'Book Afternoon Tea' || value === 'Event Inquiry');
 
             if (cakeOrderFields) {
                 if (isCakeOrder) {
@@ -677,8 +625,7 @@ const initializeApp = () => {
         // Hero carousel: autoplay crossfade plus manual prev/next/dots, all
         // driven from here (instead of a pure CSS animation) so the CTA
         // button's wording/subject can follow whichever slide is showing
-        // (e.g. the Christmas slides get their own booking CTA) and manual
-        // navigation can interrupt/reset the autoplay cleanly.
+        // and manual navigation can interrupt/reset the autoplay cleanly.
         const bookAfternoonTeaBtn = document.getElementById('bookAfternoonTeaBtn');
         const heroCarouselSlides = Array.from(document.querySelectorAll('.hero-carousel-slide'));
         const heroCarouselPrev = document.getElementById('heroCarouselPrev');
@@ -711,13 +658,12 @@ const initializeApp = () => {
                     bookAfternoonTeaBtn.textContent = slide.dataset.ctaLabel || 'Book Afternoon Tea';
                     bookAfternoonTeaBtn.dataset.ctaSubject = slide.dataset.ctaSubject || 'Book Afternoon Tea';
                 }
-                // The Christmas flyer slides have their own info boxes/text
-                // sitting low in the image, so the secondary View Menu/Event
-                // Enquiry row is dropped on those slides to avoid covering
-                // them - just the single Book button remains.
+                // A slide can also opt out of just the secondary View
+                // Menu/Event Enquiry row (e.g. if its own info sits low in
+                // the image) via data-hide-cta-row, while keeping the
+                // primary Book button.
                 if (heroImageCtaRow && !hideAllCta) {
-                    const isChristmasSlide = (slide.dataset.ctaSubject || '').startsWith('Book Christmas');
-                    heroImageCtaRow.classList.toggle('hidden', isChristmasSlide);
+                    heroImageCtaRow.classList.toggle('hidden', slide.dataset.hideCtaRow === 'true');
                 }
             };
 
@@ -789,17 +735,14 @@ const initializeApp = () => {
 
         // A click anywhere on the announcement banner (once it's marked
         // "announcement-clickable" - see loadConfigFromSheet below) acts the
-        // same as clicking its embedded link: scrolls to the contact form
-        // and pre-selects Christmas Sunday. The banner's text comes from the
-        // Google Sheet (loaded async, so it doesn't exist yet at this
-        // point), so this delegates from the document to work once it
-        // appears, and reacts to the whole bar rather than requiring an
-        // exact click on the link text itself.
+        // same as clicking its embedded link: scrolls to the contact form.
+        // The banner's text comes from the Google Sheet (loaded async, so it
+        // doesn't exist yet at this point), so this delegates from the
+        // document to work once it appears, and reacts to the whole bar
+        // rather than requiring an exact click on the link text itself.
         document.addEventListener('click', (e) => {
             const banner = e.target.closest ? e.target.closest('#announcementBanner.announcement-clickable') : null;
             if (banner) {
-                subjectSelect.value = 'Book Christmas Sunday';
-                handleBookingFieldsVisibility('Book Christmas Sunday');
                 document.getElementById('contactFormBox').scrollIntoView({ behavior: 'smooth' });
             }
         });
@@ -833,6 +776,12 @@ const initializeApp = () => {
             ? todayStr
             : formatDateStr(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1));
 
+        // Festive closure: block any reservation date before the 11th
+        // January 2027 reopening (self-expiring, see isClosedForHolidays above)
+        if (isClosedForHolidays() && bookDateInput.min < CLOSURE_REOPEN_DATE) {
+            bookDateInput.min = CLOSURE_REOPEN_DATE;
+        }
+
         // Clear out a stale pre-filled value that's now earlier than min
         if (bookDateInput.value && bookDateInput.value < bookDateInput.min) {
             bookDateInput.value = '';
@@ -859,7 +808,9 @@ const initializeApp = () => {
                 return;
             }
 
-            const startHour = 10;
+            // Reopening day after the festive closure - only taking bookings
+            // from 12pm onwards that day, rather than the usual 10am start
+            const startHour = bookDateInput.value === '2027-01-11' ? 12 : 10;
             const endHour = dayOfWeek === 6 ? 14 : 15; // Saturday: 2pm, Mon-Fri: 3pm (last bookable slot)
 
             // 5 hours' notice required - for a same-day booking, the earliest
@@ -1089,96 +1040,32 @@ const initializeApp = () => {
     }
 
     // ==========================================================================
-    // Christmas Advert Popup - shown on every page load
+    // Festive Closure Notice Popup - shown on every page load
     // ==========================================================================
-    const christmasPopup = document.getElementById('christmasPopup');
-    if (christmasPopup) {
-        const christmasPopupContent = christmasPopup.querySelector('.christmas-popup-content');
-        const christmasPopupClose = document.getElementById('christmasPopupClose');
-        const christmasPopupCta = document.getElementById('christmasPopupCta');
-        const christmasPopupPrev = document.getElementById('christmasPopupPrev');
-        const christmasPopupNext = document.getElementById('christmasPopupNext');
-        const christmasPopupSlides = Array.from(christmasPopup.querySelectorAll('.christmas-popup-slide'));
-        const christmasPopupDots = Array.from(christmasPopup.querySelectorAll('.christmas-popup-dot'));
-        let christmasSlideIndex = 0;
-        let christmasPopupAutoplayTimer = null;
+    const noticePopup = document.getElementById('noticePopup');
+    // Only shown through 10th January 2027 (the cafe reopens the 11th) -
+    // self-expiring, so it stops appearing on its own with no manual
+    // cleanup needed once that date passes.
+    if (noticePopup && new Date() < new Date(2027, 0, 11)) {
+        const noticePopupContent = noticePopup.querySelector('.notice-popup-content');
+        const noticePopupClose = document.getElementById('noticePopupClose');
 
-        const closeChristmasPopup = () => {
-            christmasPopup.classList.remove('show');
+        const closeNoticePopup = () => {
+            noticePopup.classList.remove('show');
             document.body.classList.remove('menu-open');
-            clearInterval(christmasPopupAutoplayTimer);
-            // The hero carousel keeps autoplaying in the background while the
-            // popup is open, so by the time it's closed it may have moved
-            // past the Christmas slides - reset it to slide 0 (Christmas
-            // Specials) so visitors always see the Christmas ads first.
-            if (showHeroSlide && startHeroAutoplay) {
-                showHeroSlide(0);
-                startHeroAutoplay();
-            }
-        };
-
-        // Each slide carries its own subject value + CTA wording, so the CTA
-        // always books whatever the visible image is advertising
-        const showChristmasSlide = (index) => {
-            christmasSlideIndex = (index + christmasPopupSlides.length) % christmasPopupSlides.length;
-            christmasPopupSlides.forEach((slide, i) => {
-                slide.classList.toggle('active', i === christmasSlideIndex);
-            });
-            christmasPopupDots.forEach((dot, i) => {
-                dot.classList.toggle('active', i === christmasSlideIndex);
-            });
-            const activeSlide = christmasPopupSlides[christmasSlideIndex];
-            if (christmasPopupCta && activeSlide) {
-                christmasPopupCta.textContent = activeSlide.dataset.ctaLabel;
-            }
-        };
-
-        const startChristmasPopupAutoplay = () => {
-            clearInterval(christmasPopupAutoplayTimer);
-            christmasPopupAutoplayTimer = setInterval(() => showChristmasSlide(christmasSlideIndex + 1), 5000);
         };
 
         setTimeout(() => {
-            christmasPopup.classList.add('show');
+            noticePopup.classList.add('show');
             document.body.classList.add('menu-open');
-            startChristmasPopupAutoplay();
         }, 1200);
 
-        christmasPopup.addEventListener('click', closeChristmasPopup);
-        if (christmasPopupContent) {
-            christmasPopupContent.addEventListener('click', (e) => e.stopPropagation());
+        noticePopup.addEventListener('click', closeNoticePopup);
+        if (noticePopupContent) {
+            noticePopupContent.addEventListener('click', (e) => e.stopPropagation());
         }
-        if (christmasPopupClose) {
-            christmasPopupClose.addEventListener('click', closeChristmasPopup);
-        }
-        if (christmasPopupPrev) {
-            christmasPopupPrev.addEventListener('click', () => {
-                showChristmasSlide(christmasSlideIndex - 1);
-                startChristmasPopupAutoplay();
-            });
-        }
-        if (christmasPopupNext) {
-            christmasPopupNext.addEventListener('click', () => {
-                showChristmasSlide(christmasSlideIndex + 1);
-                startChristmasPopupAutoplay();
-            });
-        }
-        christmasPopupDots.forEach((dot, i) => {
-            dot.addEventListener('click', () => {
-                showChristmasSlide(i);
-                startChristmasPopupAutoplay();
-            });
-        });
-        if (christmasPopupCta) {
-            christmasPopupCta.addEventListener('click', () => {
-                const activeSlide = christmasPopupSlides[christmasSlideIndex];
-                const subjectValue = activeSlide ? activeSlide.dataset.subject : 'Book Christmas Sunday';
-                closeChristmasPopup();
-                if (subjectSelect) {
-                    subjectSelect.value = subjectValue;
-                    subjectSelect.dispatchEvent(new Event('change'));
-                }
-            });
+        if (noticePopupClose) {
+            noticePopupClose.addEventListener('click', closeNoticePopup);
         }
     }
 

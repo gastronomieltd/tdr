@@ -243,10 +243,7 @@
                 <!-- Left Column: Graphic Media, Badge, and Feature Icons -->
                 <div class="hero-about-media">
                     <div class="about-image-wrapper hero-carousel">
-                        <img src="images/christmas-specials.jpg" srcset="images/christmas-specials-480w.jpg 480w, images/christmas-specials.jpg 1080w" sizes="(max-width: 1024px) 100vw, 45vw" fetchpriority="high" width="1080" height="1350" alt="Christmas Magic is coming to The Drawing Room - festive specials from 1st December" class="hero-carousel-slide" data-cta-label="Book Christmas Afternoon Tea" data-cta-subject="Book Christmas Afternoon Tea">
-                        <img src="images/christmas-sundays.jpg" srcset="images/christmas-sundays-480w.jpg 480w, images/christmas-sundays.jpg 1080w" sizes="(max-width: 1024px) 100vw, 45vw" width="1080" height="1350" alt="Special Christmas Sundays at The Drawing Room - 13th and 20th December" class="hero-carousel-slide" data-cta-label="Book Christmas Sunday" data-cta-subject="Book Christmas Sunday">
-                        <img src="images/christmas-opening-times.jpg" srcset="images/christmas-opening-times-480w.jpg 480w, images/christmas-opening-times.jpg 1680w" sizes="(max-width: 1024px) 100vw, 45vw" width="1680" height="2376" alt="Christmas opening times at The Drawing Room of Locksbottom" class="hero-carousel-slide hero-carousel-slide-zoomed-out" data-cta-label="Book Afternoon Tea" data-cta-subject="Book Afternoon Tea" data-hide-cta="true">
-                        <img src="images/afternoon-tea.jpg" srcset="images/afternoon-tea-480w.jpg 480w, images/afternoon-tea.jpg 765w" sizes="(max-width: 1024px) 100vw, 45vw" width="765" height="1020" alt="Traditional Afternoon Tea tier stand at The Drawing Room" class="hero-carousel-slide" data-cta-label="Book Afternoon Tea" data-cta-subject="Book Afternoon Tea">
+                        <img src="images/afternoon-tea.jpg" srcset="images/afternoon-tea-480w.jpg 480w, images/afternoon-tea.jpg 765w" sizes="(max-width: 1024px) 100vw, 45vw" fetchpriority="high" width="765" height="1020" alt="Traditional Afternoon Tea tier stand at The Drawing Room" class="hero-carousel-slide" data-cta-label="Book Afternoon Tea" data-cta-subject="Book Afternoon Tea">
                         <img src="images/hero.jpg" srcset="images/hero-480w.jpg 480w, images/hero.jpg 765w" sizes="(max-width: 1024px) 100vw, 45vw" width="765" height="1020" alt="Atmospheric drawing room background image" class="hero-carousel-slide" data-cta-label="Book Afternoon Tea" data-cta-subject="Book Afternoon Tea">
                         <!--
                         <div class="about-badge">
@@ -269,9 +266,6 @@
                         <div class="hero-carousel-dots" id="heroCarouselDots">
                             <span class="hero-carousel-dot active" data-index="0"></span>
                             <span class="hero-carousel-dot" data-index="1"></span>
-                            <span class="hero-carousel-dot" data-index="2"></span>
-                            <span class="hero-carousel-dot" data-index="3"></span>
-                            <span class="hero-carousel-dot" data-index="4"></span>
                         </div>
                     </div>
                 </div>
@@ -310,7 +304,7 @@
                     </div>
                     <div class="hero-buttons">
                         <!-- Notifications                        -->
-                        <div id="announcementBanner" class="announcement-inactive" style="margin-top: 6px; background-color: var(--primary-color); color: var(--accent-color); text-align: center; padding: 8px 20px; font-size: 13px; line-height: 1.5; font-weight: 600; text-transform: propercase; letter-spacing: 1px; position: relative; z-index: 999; box-shadow: 0 4px 15px rgba(10, 45, 84, 0.05);">
+                        <div id="announcementBanner" class="announcement-inactive" style="margin-top: 6px; background-color: var(--primary-color); color: var(--accent-color); text-align: center; padding: 8px 20px; font-size: 16px; line-height: 1.5; font-weight: 600; text-transform: propercase; letter-spacing: 1px; position: relative; z-index: 999; box-shadow: 0 4px 15px rgba(10, 45, 84, 0.05);">
                                 <i class="fa-solid fa-bullhorn" style="margin-right: 8px;"></i>
                                 <span id="announcementText"></span>
                         </div>
@@ -783,8 +777,6 @@
                         <div class="form-group">
                             <label for="subject">Subject</label>
                             <select id="subject" name="subject" required>
-                                <option value="Book Christmas Afternoon Tea">Book Christmas Afternoon Tea (1st-31st Dec)</option>
-                                <option value="Book Christmas Sunday">Book Christmas Sunday (13th &amp; 20th Dec)</option>
                                 <option value="Book Afternoon Tea">Book Afternoon Tea (Advance booking required)</option>
                                 <option value="Order a Cake">Order a Cake</option>
                                 <option value="Event Inquiry">Event Enquiry</option>
@@ -808,30 +800,6 @@
                             <div class="form-group" id="guestsGroup">
                                 <label for="guests">Guests</label>
                                 <input type="number" id="guests" name="guests" min="1" max="20" placeholder="2">
-                            </div>
-                        </div>
-                        <!-- Hidden date/time/guests fields that slide open only if they choose Christmas Sunday -->
-                        <div id="christmasSundayFields" class="booking-fields-grid hidden">
-                            <div class="form-group">
-                                <label for="christmasSundayDate">Which Sunday?</label>
-                                <select id="christmasSundayDate" name="christmasSundayDate">
-                                    <option value="">Select a date</option>
-                                    <option value="2026-12-13">Sunday 13th December</option>
-                                    <option value="2026-12-20">Sunday 20th December</option>
-                                </select>
-                            </div>
-                            <div class="form-group">
-                                <label for="christmasSundayTime">Which Slot?</label>
-                                <select id="christmasSundayTime" name="christmasSundayTime">
-                                    <option value="">Select a slot</option>
-                                    <option value="08:30">8:30 - 10:00am (Breakfast with Santa)</option>
-                                    <option value="10:30">10:30 - 12:00pm (Breakfast with Santa)</option>
-                                    <option value="12:30">12:30pm onwards (Afternoon Tea)</option>
-                                </select>
-                            </div>
-                            <div class="form-group">
-                                <label for="christmasSundayGuests">Guests</label>
-                                <input type="number" id="christmasSundayGuests" name="christmasSundayGuests" min="1" max="20" placeholder="2">
                             </div>
                         </div>
                         <!-- Hidden cake picker that slides open only if they choose Order a Cake -->
@@ -911,25 +879,13 @@
         <img class="lightbox-content" id="lightboxImg" alt="Enlarged gallery view">
     </div>
 
-    <!-- Christmas Advert Popup -->
-    <div id="christmasPopup" class="christmas-popup" aria-label="Christmas at The Drawing Room">
-        <div class="christmas-popup-content">
-            <span class="christmas-popup-close" id="christmasPopupClose">&times;</span>
-            <div class="christmas-popup-carousel">
-                <button type="button" class="christmas-popup-nav prev" id="christmasPopupPrev" aria-label="Previous">&#10094;</button>
-                <div class="christmas-popup-slide active" data-subject="Book Christmas Afternoon Tea" data-cta-label="Book Christmas Afternoon Tea">
-                    <img src="images/christmas-specials.jpg" srcset="images/christmas-specials-480w.jpg 480w, images/christmas-specials.jpg 1080w" sizes="(max-width: 600px) 80vw, 300px" alt="Christmas Magic is coming to The Drawing Room - festive specials from 1st December" loading="lazy">
-                </div>
-                <div class="christmas-popup-slide" data-subject="Book Christmas Sunday" data-cta-label="Book Christmas Sunday">
-                    <img src="images/christmas-sundays.jpg" srcset="images/christmas-sundays-480w.jpg 480w, images/christmas-sundays.jpg 1080w" sizes="(max-width: 600px) 80vw, 300px" alt="Special Christmas Sundays at The Drawing Room - 13th and 20th December" loading="lazy">
-                </div>
-                <button type="button" class="christmas-popup-nav next" id="christmasPopupNext" aria-label="Next">&#10095;</button>
-            </div>
-            <div class="christmas-popup-dots" id="christmasPopupDots">
-                <span class="christmas-popup-dot active" data-index="0"></span>
-                <span class="christmas-popup-dot" data-index="1"></span>
-            </div>
-            <a href="#contactFormBox" class="btn btn-primary christmas-popup-cta" id="christmasPopupCta">Book Christmas Afternoon Tea</a>
+    <!-- Festive Closure Notice Popup -->
+    <div id="noticePopup" class="notice-popup" aria-label="Festive closure notice">
+        <div class="notice-popup-content">
+            <span class="notice-popup-close" id="noticePopupClose">&times;</span>
+            <div class="notice-popup-icon">&#127876;</div>
+            <h3 class="notice-popup-title">We're Closed for the Festive Break</h3>
+            <p class="notice-popup-message">We're now closed and will reopen on <strong>Monday 11th January 2027</strong> (bookings from 12pm that day). Wishing you a very Merry Christmas and a Happy New Year!</p>
         </div>
     </div>
 

@@ -2706,8 +2706,8 @@ input[type="time"] {
     color: var(--accent-color);
 }
 
-/* Christmas Advert Popup - shown once per browser session, see script.js */
-.christmas-popup {
+/* Generic dismissible notice popup, shown once per page load - see script.js */
+.notice-popup {
     position: fixed;
     top: 0;
     left: 0;
@@ -2724,18 +2724,18 @@ input[type="time"] {
     transition: var(--transition-fast);
 }
 
-.christmas-popup.show {
+.notice-popup.show {
     opacity: 1;
     visibility: visible;
 }
 
-.christmas-popup-content {
+.notice-popup-content {
     position: relative;
     background-color: var(--bg-light, #fff);
     border: 1.5px solid var(--border-color);
     box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
-    padding: 40px 24px 24px;
-    max-width: 420px;
+    padding: 40px 32px 32px;
+    max-width: 440px;
     width: 100%;
     max-height: 90vh;
     overflow-y: auto;
@@ -2744,11 +2744,11 @@ input[type="time"] {
     transition: var(--transition-normal);
 }
 
-.christmas-popup.show .christmas-popup-content {
+.notice-popup.show .notice-popup-content {
     transform: scale(1);
 }
 
-.christmas-popup-close {
+.notice-popup-close {
     position: absolute;
     top: 12px;
     right: 18px;
@@ -2760,88 +2760,35 @@ input[type="time"] {
     transition: var(--transition-fast);
 }
 
-.christmas-popup-close:hover {
+.notice-popup-close:hover {
     color: var(--accent-color);
 }
 
-.christmas-popup-carousel {
-    position: relative;
-    margin-bottom: 16px;
+.notice-popup-icon {
+    font-size: 40px;
+    margin-bottom: 12px;
 }
 
-.christmas-popup-slide {
-    display: none;
-    width: 100%;
+.notice-popup-title {
+    font-family: var(--font-heading);
+    color: var(--primary-color);
+    font-size: 24px;
+    margin-bottom: 12px;
 }
 
-.christmas-popup-slide.active {
-    display: block;
-}
-
-.christmas-popup-slide img {
-    display: block;
-    width: 100%;
-    height: auto;
-    border: 1px solid var(--border-color);
-    box-shadow: 0 6px 20px rgba(10, 45, 84, 0.12);
-}
-
-.christmas-popup-nav {
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 36px;
-    height: 36px;
-    border: 1px solid var(--accent-color);
-    background-color: var(--accent-color);
-    color: #241a07;
-    font-size: 14px;
-    cursor: pointer;
-    transition: var(--transition-fast);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-}
-
-.christmas-popup-nav.prev {
-    left: 8px;
-}
-
-.christmas-popup-nav.next {
-    right: 8px;
-}
-
-.christmas-popup-nav:hover {
-    background-color: #241a07;
-    color: var(--accent-color);
-}
-
-.christmas-popup-dots {
-    display: flex;
-    justify-content: center;
-    gap: 8px;
-    margin-bottom: 20px;
-}
-
-.christmas-popup-dot {
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background-color: var(--border-color);
-    cursor: pointer;
-    transition: var(--transition-fast);
-}
-
-.christmas-popup-dot.active {
-    background-color: var(--accent-color);
+.notice-popup-message {
+    color: var(--text-muted, #555);
+    font-size: 15px;
+    line-height: 1.6;
 }
 
 @media (max-width: 480px) {
-    .christmas-popup-content {
-        padding: 36px 12px 20px;
+    .notice-popup-content {
+        padding: 36px 20px 24px;
     }
 
-    .christmas-popup-nav {
-        width: 30px;
-        height: 30px;
+    .notice-popup-title {
+        font-size: 20px;
     }
 }
 
